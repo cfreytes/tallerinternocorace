@@ -79,6 +79,11 @@ h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pi
 .hud .meta{position:absolute;top:6px;right:36px;font-family:var(--mono);font-size:11px;color:var(--muted)}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none}
 .stage.video-mode video{display:block}
+/* modo video: Flow 9:16 vertical, completo, subtítulos debajo */
+.stage.video-mode{aspect-ratio:auto;max-height:none;width:auto;justify-self:center;display:flex;flex-direction:column;padding:10px;gap:10px}
+.stage.video-mode video{position:relative;inset:auto;height:min(66vh,680px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:16px;cursor:pointer}
+.stage.video-mode .captions{position:relative;left:auto;right:auto;bottom:auto;min-height:0;width:0;min-width:100%}
+.stage.video-mode .hud .rec,.stage.video-mode .hud .meta{display:none}
 .stage.video-mode .sim{display:none}
 
 /* simulated avatar (fallback while there is no Flow video) */
@@ -172,9 +177,12 @@ h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pi
 .captions .txt::after{content:"▍";color:var(--cyan);animation:blink 1s infinite;margin-left:2px}
 .captions:empty{display:none}
 .stage-ctrls{position:absolute;top:44px;right:24px;z-index:7;display:flex;gap:8px}
+.stage.video-mode .stage-ctrls{top:auto;right:auto;left:50%;bottom:110px;transform:translateX(-50%)}
 .icon-btn{font-family:var(--mono);font-size:12px;color:var(--text);background:rgba(3,8,20,.75);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;display:flex;gap:6px;align-items:center;backdrop-filter:blur(6px)}
 .icon-btn:hover{border-color:var(--cyan)}
 .icon-btn[hidden]{display:none}
+#soundBtn{font-size:15px;font-weight:600;padding:12px 20px;background:linear-gradient(90deg,var(--cyan),#5df2ff);color:#001018;border:0;box-shadow:0 0 0 6px rgba(0,229,255,.2),0 10px 30px -6px rgba(0,229,255,.7);animation:pulseBtn 1.8s ease-in-out infinite;white-space:nowrap}
+@keyframes pulseBtn{50%{box-shadow:0 0 0 12px rgba(0,229,255,.08),0 10px 30px -6px rgba(0,229,255,.7)}}
 
 
 section{padding:60px 0}
@@ -341,7 +349,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-family:var(--mono);font-size:
 
       <div class="hud"><i></i><i></i><i></i><i></i><span class="rec">CLARA_IA · live</span><span class="meta" id="hudMeta">v1.0 · CBA</span></div>
       <div class="stage-ctrls">
-        <button class="icon-btn" id="soundBtn" type="button" hidden>🔊 Activar sonido</button>
+        <button class="icon-btn" id="soundBtn" type="button" hidden>🔊 Escuchar a Clara</button>
       </div>
       <div class="captions" id="captions" aria-live="polite"></div>
     </div>
@@ -422,7 +430,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-family:var(--mono);font-size:
    ===================================================================== */
 const CONFIG = {
   // URL de la Web App de Google Apps Script (ver README). Vacío = modo prueba.
-  FORM_ENDPOINT: "",
+  FORM_ENDPOINT: "https://script.google.com/macros/s/AKfycbw_49fxDdDmtlVnl8__FRvz_DdsWedW3v_S39wtMh9QAgU0-Hzhhgmlt6okemO3XZnf/exec",
 
   // Cierre del formulario (hora de Argentina, UTC-3)
   DEADLINE: "2027-01-07T23:59:59-03:00",
@@ -430,12 +438,11 @@ const CONFIG = {
   // Clips de Clara generados en Google Flow, en orden. Si no existen,
   // se muestra la versión animada (holograma) con los mismos textos.
   // "caption" es el subtítulo que aparece mientras corre ese clip.
- 
   CLIPS: [
-    { src: "assets/clara-1.mp4", caption: "¡Hola! Soy Clara… bueno, mi versión IA 👋" },
+    { src: "assets/clara-1.mp4", caption: "¡Hola, che! Soy Clara… bueno, la versión avatar 👋" },
     { src: "assets/clara-2.mp4", caption: "El 11 de enero vamos a tener un taller interno para CorAce sobre herramientas que nos acerca la tecnología y la Inteligencia Artificial." },
     { src: "assets/clara-3.mp4", caption: "Lo voy a dar yo… o mi versión humana. Todavía no lo decidimos 😄" },
-    { src: "assets/clara-4.mp4", caption: "Por eso estoy relevando: ¿hay algo puntual que te interese aprender, o algún problema que creas que la IA te puede ayudar a resolver?" },
+    { src: "assets/clara-4.mp4", caption: "Por eso te quiero consultar: ¿hay algo puntual que te interese aprender, o algún problema que creas que la IA te puede ayudar a resolver?" },
     { src: "assets/clara-5.mp4", caption: "Contámelo acá abajo 👇 Tenés tiempo hasta el 7 de enero a las 23:59." }
   ],
 
@@ -560,19 +567,23 @@ function typeCaption(text, speed = 34) {
 }
 
 /* video mode */
+function updateSoundBtn() { $("#soundBtn").hidden = !(mode === "video" && video.muted); }
 function playClip(i, withSound) {
   clipIdx = i; const c = CONFIG.CLIPS[i];
-  video.src = c.src; video.muted = !withSound;
+  video.src = c.src; video.muted = !withSound; video.volume = 1;
   typeCaption(c.caption);
-  video.play().catch(() => { video.muted = true; video.play().catch(() => {}); $("#soundBtn").hidden = false; });
+  video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }).finally(updateSoundBtn);
+  updateSoundBtn();
 }
+video.addEventListener("volumechange", updateSoundBtn);
+video.addEventListener("click", () => { if (video.muted) playClip(0, true); });
 video.addEventListener("ended", () => {
   if (clipIdx + 1 < CONFIG.CLIPS.length) playClip(clipIdx + 1, !video.muted);
 });
 video.addEventListener("error", () => {
   if (mode === "video" && clipIdx + 1 < CONFIG.CLIPS.length) playClip(clipIdx + 1, !video.muted); // clip faltante: saltar
 });
-$("#soundBtn").onclick = () => { $("#soundBtn").hidden = true; playClip(0, true); };
+$("#soundBtn").onclick = () => playClip(0, true);
 
 /* animated fallback */
 const holos = [...document.querySelectorAll(".holo")];
@@ -619,7 +630,7 @@ function startClara() {
 }
 $("#replayBtn").onclick = () => {
   stage.scrollIntoView({ behavior: "smooth", block: "center" });
-  mode === "video" ? playClip(0, !video.muted) : runSim();
+  mode === "video" ? playClip(0, true) : runSim();
 };
 
 /* ---------- reveal on scroll ---------- */
