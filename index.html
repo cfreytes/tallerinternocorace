@@ -77,16 +77,33 @@ h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pi
 .hud .rec{position:absolute;top:6px;left:36px;font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .hud .rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:blink 1.2s infinite}
 .hud .meta{position:absolute;top:6px;right:36px;font-family:var(--mono);font-size:11px;color:var(--muted)}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none}
-.stage.video-mode video{display:block}
-/* modo video: recuadro grande + video 9:16 completo + fondo difuminado + subtítulos debajo */
-.stage.video-mode{aspect-ratio:auto;max-height:none;height:min(84vh,820px);width:100%;display:flex;flex-direction:column;padding:12px;gap:10px}
+/* ---------- modo video (clips de Flow 9:16) ---------- */
 .stage .vbox{display:none}
-.stage.video-mode .vbox{display:flex;position:relative;flex:1;min-height:0;justify-content:center;align-items:center;border-radius:16px;overflow:hidden;background:#000}
-.stage.video-mode .vbox canvas{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);filter:blur(28px) brightness(.55) saturate(1.3)}
-.stage.video-mode video{position:relative;inset:auto;height:100%;width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;cursor:pointer;z-index:1;box-shadow:0 0 40px rgba(0,0,0,.6)}
+.stage.video-mode{aspect-ratio:auto;max-height:none;height:min(84vh,820px);width:100%;display:flex;flex-direction:column;padding:12px;gap:10px}
+.stage.video-mode .vbox{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:100%;position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;
+  background:radial-gradient(60% 70% at 50% 50%,rgba(0,229,255,.14),transparent 70%),
+  linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px) 0 0/28px 28px,#050a18}
+.vstack{display:grid;height:100%;aspect-ratio:9/16;max-width:100%;position:relative;z-index:1}
+.vstack video{grid-area:1/1;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;cursor:pointer}
+.vstack video.active{opacity:1;z-index:1}
+.vstack::before,.vstack::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(transparent,var(--cyan),transparent);box-shadow:0 0 12px var(--cyan);z-index:2}
+.vstack::before{left:0}.vstack::after{right:0}
+.vside{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:18%;padding:0 10px;min-width:0}
+.vchip{font-family:var(--mono);font-size:11px;color:var(--text);padding:9px 10px;border-radius:10px;background:rgba(6,20,40,.75);border:1px solid rgba(0,229,255,.4);box-shadow:0 0 18px rgba(0,229,255,.2);display:flex;align-items:center;gap:8px;animation:float 4s ease-in-out infinite;max-width:170px;word-break:break-word}
+.vside.l .vchip{align-self:flex-end}.vside.r .vchip{align-self:flex-start}
+.vchip:nth-child(2){animation-delay:1.3s}.vside.r .vchip{animation-delay:.7s}.vside.r .vchip:nth-child(2){animation-delay:2s}
+.vchip svg{width:18px;height:18px;flex:none}
+@container (max-width:150px){.vchip{font-size:0;gap:0;padding:11px}.vchip svg{width:24px;height:24px}}
+@container (max-width:50px){.vchip{display:none}}
 .stage.video-mode .captions{position:relative;left:auto;right:auto;bottom:auto;min-height:0;flex:none}
 .stage.video-mode .hud .rec,.stage.video-mode .hud .meta{display:none}
+@media (max-width:920px){
+  .stage.video-mode{height:auto}
+  .stage.video-mode .vbox{flex:none;height:min(78vh,calc((92vw - 24px)*16/9))}
+}
+.cap-body{display:grid}
+.cap-body>span{grid-area:1/1}
+.cap-body .ghost{visibility:hidden}
 .stage.video-mode .sim{display:none}
 
 /* simulated avatar (fallback while there is no Flow video) */
@@ -177,10 +194,10 @@ h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pi
 /* captions terminal */
 .captions{position:absolute;left:14px;right:14px;bottom:14px;z-index:6;font-family:var(--mono);font-size:14px;line-height:1.5;padding:12px 14px;border-radius:12px;background:rgba(3,8,20,.82);border:1px solid var(--line);backdrop-filter:blur(8px);min-height:68px}
 .captions .who{color:var(--lime);font-size:11px;letter-spacing:.1em;display:block;margin-bottom:3px}
-.captions .txt::after{content:"▍";color:var(--cyan);animation:blink 1s infinite;margin-left:2px}
+.captions .txt::after,.captions .ghost::after{content:"▍";color:var(--cyan);animation:blink 1s infinite;margin-left:2px}
 .captions:empty{display:none}
 .stage-ctrls{position:absolute;top:44px;right:24px;z-index:7;display:flex;gap:8px}
-.stage.video-mode .stage-ctrls{top:auto;right:auto;left:50%;bottom:110px;transform:translateX(-50%)}
+.stage.video-mode .stage-ctrls{top:auto;right:auto;left:50%;bottom:calc(var(--caph,90px) + 50px);transform:translateX(-50%)}
 .icon-btn{font-family:var(--mono);font-size:12px;color:var(--text);background:rgba(3,8,20,.75);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;display:flex;gap:6px;align-items:center;backdrop-filter:blur(6px)}
 .icon-btn:hover{border-color:var(--cyan)}
 .icon-btn[hidden]{display:none}
@@ -283,7 +300,17 @@ footer{padding:40px 0 60px;color:var(--muted);font-family:var(--mono);font-size:
 
     <!-- STAGE -->
     <div class="stage" id="stage" aria-label="Clara, avatar IA, presenta el taller">
-      <div class="vbox"><canvas id="vbg" width="48" height="85"></canvas><video id="claraVideo" playsinline muted preload="auto"></video></div>
+      <div class="vbox">
+        <div class="vside l">
+          <div class="vchip"><svg viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/></svg>chat.ia &gt; redactar</div>
+          <div class="vchip"><svg viewBox="0 0 24 24" fill="none" stroke="#ff3ea5" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>auto_tareas()</div>
+        </div>
+        <div class="vstack" id="vstack"></div>
+        <div class="vside r">
+          <div class="vchip"><svg viewBox="0 0 24 24" fill="none" stroke="#b6ff3b" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>planillas.xlsx</div>
+          <div class="vchip"><svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5M9 8h3"/></svg>resumen.pdf ✓</div>
+        </div>
+      </div>
 
       <div class="sim" aria-hidden="true">
         <div class="beam"></div>
@@ -558,41 +585,58 @@ function showOk() {
 $("#againBtn").onclick = () => { $("#okState").classList.remove("show"); $("#surveyForm").style.display = ""; };
 
 /* ---------- Clara: video playlist or animated fallback ---------- */
-const stage = $("#stage"), video = $("#claraVideo"), cap = $("#captions"), avatar = $("#avatar");
+const stage = $("#stage"), vstack = $("#vstack"), cap = $("#captions"), avatar = $("#avatar");
+let vids = [], soundOn = false;
 let mode = "sim", clipIdx = 0, typer = null, simTimers = [];
 
 function typeCaption(text, speed = 34) {
   clearInterval(typer);
   if (!text) { cap.innerHTML = ""; return; }
-  cap.innerHTML = '<span class="who">&gt; CLARA_IA:</span><span class="txt"></span>';
+  // los "ghost" reservan el alto del subtítulo más largo, así el video no se mueve
+  const esc = t => t.replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+  cap.innerHTML = '<span class="who">&gt; CLARA_IA:</span><span class="cap-body">' +
+    CONFIG.CLIPS.map(c => `<span class="ghost">${esc(c.caption || "")}</span>`).join("") + '<span class="txt"></span></span>';
   const el = cap.querySelector(".txt"); const chars = [...text]; let i = 0;
   typer = setInterval(() => { el.textContent += chars[i++] || ""; if (i >= chars.length) clearInterval(typer); }, speed);
 }
 
-/* video mode */
-/* fondo difuminado sincronizado con el video */
-(() => {
-  const cv = document.getElementById("vbg"), cx = cv.getContext("2d");
-  const loop = () => { if (mode === "video" && video.readyState >= 2) cx.drawImage(video, 0, 0, cv.width, cv.height); requestAnimationFrame(loop); };
-  loop();
-})();
-function updateSoundBtn() { $("#soundBtn").hidden = !(mode === "video" && video.muted); }
+/* video mode: un <video> precargado por clip, así no hay demora entre clips */
+function curVid() { return vids[clipIdx]; }
+function updateSoundBtn() { const v = curVid(); $("#soundBtn").hidden = !(mode === "video" && v && v.muted); }
+function buildVideos() {
+  vids = CONFIG.CLIPS.map((c, i) => {
+    const v = document.createElement("video");
+    v.preload = "auto"; v.muted = true; v.playsInline = true; v.setAttribute("playsinline", "");
+    v.src = c.src;
+    v.addEventListener("ended", () => nextClip(i));
+    v.addEventListener("error", () => { if (i === clipIdx && mode === "video") nextClip(i); }); // clip faltante: saltar
+    v.addEventListener("click", () => { if (v.muted) playClip(0, true); });
+    v.addEventListener("volumechange", updateSoundBtn);
+    vstack.appendChild(v);
+    return v;
+  });
+}
+function nextClip(i) { if (i === clipIdx && i + 1 < vids.length) playClip(i + 1, soundOn); }
 function playClip(i, withSound) {
-  clipIdx = i; const c = CONFIG.CLIPS[i];
-  video.src = c.src; video.muted = !withSound; video.volume = 1;
-  typeCaption(c.caption);
-  video.play().catch(() => { video.muted = true; video.play().catch(() => {}); }).finally(updateSoundBtn);
+  clipIdx = i; soundOn = withSound;
+  const v = vids[i], c = CONFIG.CLIPS[i];
+  vids.forEach((x, k) => { if (k !== i) x.pause(); });
+  if (v.error) { nextClip(i); return; }
+  v.currentTime = 0; v.muted = !withSound; v.volume = 1;
+  let started = false;
+  const onStart = () => {
+    if (started || clipIdx !== i) return; started = true;
+    vids.forEach((x, k) => x.classList.toggle("active", k === i)); // se muestra recién cuando arranca
+    typeCaption(c.caption);                                          // y el subtítulo arranca junto con el video
+  };
+  v.addEventListener("playing", onStart, { once: true });
+  v.play().catch(() => { v.muted = true; soundOn = false; v.play().catch(() => {}); }).finally(updateSoundBtn);
   updateSoundBtn();
 }
-video.addEventListener("volumechange", updateSoundBtn);
-video.addEventListener("click", () => { if (video.muted) playClip(0, true); });
-video.addEventListener("ended", () => {
-  if (clipIdx + 1 < CONFIG.CLIPS.length) playClip(clipIdx + 1, !video.muted);
-});
-video.addEventListener("error", () => {
-  if (mode === "video" && clipIdx + 1 < CONFIG.CLIPS.length) playClip(clipIdx + 1, !video.muted); // clip faltante: saltar
-});
 $("#soundBtn").onclick = () => playClip(0, true);
+
+/* altura de subtítulos para ubicar el botón de sonido */
+new ResizeObserver(() => stage.style.setProperty("--caph", cap.offsetHeight + "px")).observe(cap);
 
 /* animated fallback */
 const holos = [...document.querySelectorAll(".holo")];
@@ -629,7 +673,7 @@ function startClara() {
   let decided = false;
   const decide = ok => {
     if (decided) return; decided = true;
-    if (ok) { mode = "video"; stage.classList.add("video-mode"); $("#hudMeta").textContent = "flow · video"; playClip(0, false); }
+    if (ok) { mode = "video"; stage.classList.add("video-mode"); $("#hudMeta").textContent = "flow · video"; buildVideos(); playClip(0, false); }
     else { mode = "sim"; runSim(); }
   };
   probe.onloadedmetadata = () => decide(true);
