@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usar IA y tecnología para resolver ✨cositas✨ · CorAce</title>
+<meta name="description" content="Taller interno de herramientas de Inteligencia Artificial para CorAce. Contanos qué querés aprender.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05070f; --bg2:#0a0f1f; --panel:rgba(14,22,44,.62); --line:rgba(0,229,255,.22);
+  --cyan:#00e5ff; --violet:#8b5cf6; --pink:#ff3ea5; --lime:#b6ff3b;
+  --text:#e6f1ff; --muted:#8aa0c2; --radius:18px;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.5}
+a{color:var(--cyan)}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.grid-floor{position:fixed;left:-50%;right:-50%;bottom:-10vh;height:55vh;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(0,229,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.18) 1px,transparent 1px);
+  background-size:60px 60px;transform:perspective(500px) rotateX(62deg);transform-origin:bottom;
+  mask-image:linear-gradient(to top,rgba(0,0,0,.9),transparent 85%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.9),transparent 85%);
+  animation:floor 6s linear infinite}
+@keyframes floor{to{background-position:0 60px}}
+.glow-orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none}
+.orb1{width:480px;height:480px;background:var(--violet);top:-160px;right:-120px}
+.orb2{width:420px;height:420px;background:#0066ff;bottom:-140px;left:-140px;opacity:.28}
+main,header,footer{position:relative;z-index:2}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+
+/* ---------- header ---------- */
+header{padding:22px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:600;letter-spacing:.08em;font-size:14px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.status{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 12px;border-radius:99px;background:var(--panel);backdrop-filter:blur(8px)}
+.status b{color:var(--cyan);font-weight:600}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:20px 0 60px}
+@media (max-width:920px){.hero{grid-template-columns:1fr}}
+.kicker{font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:28px;height:1px;background:var(--cyan)}
+h1{font-size:clamp(38px,5.6vw,68px);line-height:1.02;font-weight:700;letter-spacing:-.02em;margin:18px 0 18px}
+h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:18px;max-width:520px}
+.lead strong{color:var(--text);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
+.chip{font-family:var(--mono);font-size:13px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+.chip svg{width:16px;height:16px;stroke:var(--cyan)}
+.countdown{display:flex;gap:10px;margin-top:8px}
+.cd-cell{min-width:74px;text-align:center;padding:12px 8px;border-radius:12px;background:linear-gradient(180deg,rgba(0,229,255,.08),rgba(139,92,246,.06));border:1px solid var(--line);position:relative;overflow:hidden}
+.cd-cell b{display:block;font-family:var(--mono);font-size:28px;font-weight:600;color:var(--text)}
+.cd-cell span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.cd-label{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px}
+.cd-closed{font-family:var(--mono);color:var(--pink);font-size:15px}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:600;font-size:16px;color:#001018;background:linear-gradient(90deg,var(--cyan),#5df2ff);border:0;border-radius:12px;padding:14px 22px;cursor:pointer;text-decoration:none;box-shadow:0 0 0 1px rgba(0,229,255,.4),0 10px 30px -8px rgba(0,229,255,.6);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(0,229,255,.6),0 16px 40px -8px rgba(0,229,255,.8)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:0 0 0 1px var(--line)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+
+/* ---------- stage (avatar) ---------- */
+.stage{position:relative;aspect-ratio:4/5;max-height:640px;width:100%;border-radius:24px;background:radial-gradient(120% 80% at 50% 100%,rgba(0,229,255,.12),transparent 60%),linear-gradient(180deg,rgba(10,16,36,.85),rgba(5,8,18,.9));border:1px solid var(--line);overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.8),inset 0 0 60px rgba(0,229,255,.05)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.hud{position:absolute;inset:14px;pointer-events:none;z-index:5}
+.hud i{position:absolute;width:26px;height:26px;border-color:var(--cyan);border-style:solid;opacity:.8}
+.hud i:nth-child(1){top:0;left:0;border-width:2px 0 0 2px}
+.hud i:nth-child(2){top:0;right:0;border-width:2px 2px 0 0}
+.hud i:nth-child(3){bottom:0;left:0;border-width:0 0 2px 2px}
+.hud i:nth-child(4){bottom:0;right:0;border-width:0 2px 2px 0}
+.hud .rec{position:absolute;top:6px;left:36px;font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.hud .rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink);animation:blink 1.2s infinite}
+.hud .meta{position:absolute;top:6px;right:36px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none}
+.stage.video-mode video{display:block}
+.stage.video-mode .sim{display:none}
+
+/* simulated avatar (fallback while there is no Flow video) */
+.sim{position:absolute;inset:0;z-index:1}
+.sim .beam{position:absolute;left:50%;bottom:20%;width:46%;height:66%;transform:translateX(-50%);background:linear-gradient(to top,rgba(0,229,255,.22),transparent);clip-path:polygon(30% 100%,70% 100%,100% 0,0 0);opacity:0;transition:opacity 1s}
+.sim .pad{position:absolute;left:50%;bottom:17%;width:44%;height:7%;transform:translateX(-50%);border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 30px var(--cyan),inset 0 0 20px rgba(0,229,255,.5);background:radial-gradient(rgba(0,229,255,.35),transparent 70%)}
+.sim .pad::after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px dashed rgba(0,229,255,.7);animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.avatar{position:absolute;left:50%;bottom:19.5%;height:68%;transform:translateX(-50%);filter:drop-shadow(0 0 10px rgba(0,229,255,.6));z-index:2}
+.avatar svg{height:100%;width:auto;overflow:visible}
+.stage.on .beam{opacity:1}
+/* body parts */
+.avatar .part{transform-box:view-box}
+.avatar .armL{transform-origin:72px 112px}
+.avatar .armR{transform-origin:128px 112px}
+.avatar .forearmR{transform-origin:128px 168px}
+.avatar .forearmL{transform-origin:72px 168px}
+.avatar .legL{transform-origin:90px 232px}
+.avatar .legR{transform-origin:110px 232px}
+.avatar .body{transform-origin:100px 400px}
+.avatar .headG{transform-origin:100px 96px}
+.avatar .armL,.avatar .armR,.avatar .forearmR,.avatar .forearmL,.avatar .headG{transition:transform .6s cubic-bezier(.4,1.4,.5,1)}
+.avatar .eye{animation:eyes 4s infinite}
+@keyframes eyes{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.avatar .eye{transform-box:fill-box;transform-origin:center}
+.avatar .core{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.avatar .scan{animation:scan 3s linear infinite}
+@keyframes scan{from{transform:translateY(-10px)}to{transform:translateY(420px)}}
+/* walking */
+.avatar.walking{animation:walkin 3.4s cubic-bezier(.25,.6,.3,1) forwards}
+@keyframes walkin{from{left:-30%}to{left:50%}}
+.avatar.walking .body{animation:bob .5s ease-in-out infinite}
+.avatar.walking .legL{animation:swing .5s ease-in-out infinite alternate}
+.avatar.walking .legR{animation:swing .5s ease-in-out infinite alternate-reverse}
+.avatar.walking .armL{animation:swing .5s ease-in-out infinite alternate-reverse}
+.avatar.walking .armR{animation:swing .5s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.avatar.idle .body{animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-3px)}}
+/* waving */
+.avatar.waving .armR{transform:rotate(-150deg)}
+.avatar.waving .forearmR{animation:wave .45s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+.avatar.waving .headG{transform:rotate(-5deg)}
+/* working: arms forward typing on holo screen */
+.avatar.working .armL{transform:rotate(-30deg)}
+.avatar.working .armR{transform:rotate(30deg)}
+.avatar.working .forearmL{animation:type .28s ease-in-out infinite alternate}
+.avatar.working .forearmR{animation:type2 .28s ease-in-out infinite alternate-reverse}
+@keyframes type{from{transform:rotate(-50deg)}to{transform:rotate(-62deg)}}
+@keyframes type2{from{transform:rotate(50deg)}to{transform:rotate(62deg)}}
+.avatar.working .headG{transform:rotate(4deg)}
+/* shrug */
+.avatar.shrug .armL{transform:rotate(38deg)}
+.avatar.shrug .armR{transform:rotate(-38deg)}
+.avatar.shrug .forearmL{transform:rotate(60deg)}
+.avatar.shrug .forearmR{transform:rotate(-60deg)}
+.avatar.shrug .headG{animation:tilt 1.2s ease-in-out infinite alternate}
+@keyframes tilt{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+/* thinking */
+.avatar.thinking .armR{transform:rotate(-20deg)}
+.avatar.thinking .forearmR{transform:rotate(-140deg)}
+.avatar.thinking .armL{transform:rotate(10deg)}
+.avatar.thinking .forearmL{transform:rotate(-70deg)}
+.avatar.thinking .headG{transform:rotate(8deg)}
+/* pointing down-right to the form */
+.avatar.pointing .armR{transform:rotate(-58deg)}
+.avatar.pointing .forearmR{transform:rotate(-12deg)}
+.avatar.pointing .headG{transform:rotate(-6deg)}
+
+/* floating holo panels around the avatar */
+.holo{position:absolute;z-index:3;font-family:var(--mono);font-size:12px;padding:10px 12px;border-radius:12px;background:rgba(6,20,40,.72);border:1px solid rgba(0,229,255,.45);box-shadow:0 0 24px rgba(0,229,255,.25);backdrop-filter:blur(6px);color:var(--text);display:flex;align-items:center;gap:9px;opacity:0;transform:translateY(14px) scale(.9);transition:opacity .5s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.holo svg{width:20px;height:20px;flex:none}
+.holo.show{opacity:1;transform:none}
+.holo.show.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.h1{top:14%;left:6%}.h2{top:26%;right:6%;animation-delay:.6s!important}.h3{top:48%;left:4%;animation-delay:1.2s!important}.h4{top:58%;right:5%;animation-delay:1.8s!important}
+.holo-screen{position:absolute;z-index:3;left:50%;top:44%;width:44%;transform:translateX(-50%) perspective(400px) rotateX(18deg) scale(.6);opacity:0;transition:all .6s cubic-bezier(.3,1.5,.5,1);border:1px solid var(--cyan);border-radius:8px;background:rgba(0,229,255,.08);box-shadow:0 0 30px rgba(0,229,255,.35);padding:8px;font-family:var(--mono);font-size:10px;color:var(--cyan)}
+.holo-screen.show{opacity:.95;transform:translateX(-50%) perspective(400px) rotateX(18deg) scale(1)}
+.holo-screen .ln{height:5px;border-radius:3px;background:rgba(0,229,255,.55);margin:5px 0;animation:ln 1.2s ease-in-out infinite alternate}
+.holo-screen .ln:nth-child(3){width:70%;animation-delay:.3s}.holo-screen .ln:nth-child(4){width:85%;animation-delay:.6s}.holo-screen .ln:nth-child(5){width:45%;animation-delay:.9s}
+@keyframes ln{from{opacity:.35}to{opacity:1}}
+.qmark{position:absolute;z-index:3;top:16%;left:58%;font-family:var(--mono);font-size:40px;color:var(--lime);text-shadow:0 0 18px var(--lime);opacity:0;transition:opacity .4s}
+.qmark.show{opacity:1;animation:float 2s ease-in-out infinite}
+
+/* captions terminal */
+.captions{position:absolute;left:14px;right:14px;bottom:14px;z-index:6;font-family:var(--mono);font-size:14px;line-height:1.5;padding:12px 14px;border-radius:12px;background:rgba(3,8,20,.82);border:1px solid var(--line);backdrop-filter:blur(8px);min-height:68px}
+.captions .who{color:var(--lime);font-size:11px;letter-spacing:.1em;display:block;margin-bottom:3px}
+.captions .txt::after{content:"▍";color:var(--cyan);animation:blink 1s infinite;margin-left:2px}
+.captions:empty{display:none}
+.stage-ctrls{position:absolute;top:44px;right:24px;z-index:7;display:flex;gap:8px}
+.icon-btn{font-family:var(--mono);font-size:12px;color:var(--text);background:rgba(3,8,20,.75);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;display:flex;gap:6px;align-items:center;backdrop-filter:blur(6px)}
+.icon-btn:hover{border-color:var(--cyan)}
+.icon-btn[hidden]{display:none}
+
+
+section{padding:60px 0}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px;flex-wrap:wrap}
+h2{font-size:clamp(28px,3.4vw,42px);letter-spacing:-.01em;line-height:1.1}
+.sec-num{font-family:var(--mono);color:var(--cyan);font-size:13px;letter-spacing:.14em}
+
+/* ---------- form ---------- */
+.form-shell{position:relative;border-radius:26px;padding:2px;background:linear-gradient(135deg,rgba(0,229,255,.6),rgba(139,92,246,.5),rgba(255,62,165,.4))}
+.form-inner{border-radius:24px;background:linear-gradient(180deg,#0b1328,#070c1a);padding:clamp(22px,4vw,44px)}
+.term-bar{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:26px}
+.term-bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.term-bar i:nth-child(1){background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:10px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:720px){.fgrid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:8px}
+.field.full{grid-column:1/-1}
+label.lbl,.lbl{font-weight:600;font-size:15px}
+.lbl small{font-weight:400;color:var(--muted);font-size:13px}
+.lbl .req{color:var(--pink)}
+input[type=text],select,textarea{font-family:var(--sans);font-size:16px;color:var(--text);background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.25);border-radius:12px;padding:13px 14px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+select option{background:#0b1328}
+textarea{min-height:120px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(0,229,255,.12)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-block;padding:10px 16px;border-radius:10px;border:1px solid rgba(0,229,255,.25);font-size:15px;transition:all .2s}
+.seg input:checked+span{background:rgba(0,229,255,.15);border-color:var(--cyan);box-shadow:0 0 16px rgba(0,229,255,.25)}
+.seg input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
+.err{color:var(--pink);font-size:13px;font-family:var(--mono);min-height:18px}
+.form-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px}
+.form-foot p{color:var(--muted);font-size:13px;font-family:var(--mono)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.state{display:none;text-align:center;padding:40px 10px}
+.state.show{display:block}
+.state h3{font-size:30px;margin:18px 0 10px}
+.state p{color:var(--muted);max-width:520px;margin:0 auto}
+.check{width:96px;height:96px;margin:0 auto}
+.check circle{stroke-dasharray:290;stroke-dashoffset:290;animation:draw 1s forwards}
+.check path{stroke-dasharray:80;stroke-dashoffset:80;animation:draw .6s .7s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.spinner{width:18px;height:18px;border:2px solid rgba(0,16,24,.3);border-top-color:#001018;border-radius:50%;animation:spin .8s linear infinite;display:none}
+.sending .spinner{display:inline-block}
+.config-warn{position:relative;z-index:10;background:#3a2a00;color:#ffd166;font-family:var(--mono);font-size:13px;padding:10px 16px;text-align:center;border-bottom:1px solid #ffd16655}
+footer{padding:40px 0 60px;color:var(--muted);font-family:var(--mono);font-size:12px;text-align:center}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
+</style>
+</head>
+<body>
+
+<div id="configWarn" class="config-warn" hidden>⚠ Falta configurar FORM_ENDPOINT (ver README). Las respuestas todavía no se guardan en ningún lado.</div>
+
+<canvas id="bg"></canvas>
+<div class="grid-floor"></div>
+<div class="glow-orb orb1"></div>
+<div class="glow-orb orb2"></div>
+
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>CORACE · LAB_IA</div>
+    <div class="status" id="statusPill">formulario: <b>abierto</b></div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="wrap hero">
+    <div>
+      <div class="kicker">Taller interno · CorAce</div>
+      <h1>Usar IA y tecnología para resolver ✨<span class="grad">cositas</span>✨</h1>
+      <p class="lead">El <strong>11 de enero</strong> vamos a tener un taller sobre herramientas que nos acerca la tecnología y la Inteligencia Artificial. <strong>La idea es que te sirva para tus tareas y actividades laborales</strong>: completá el formulario así revisamos cuestiones puntuales que sean útiles.</p>
+      <div class="chips">
+        <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Lunes 11.01.2027</div>
+        <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg>Todas las áreas</div>
+      </div>
+      <div id="cdBox">
+        <div class="cd-label">// el formulario se cierra el 07/01 a las 23:59 h</div>
+        <div class="countdown" id="countdown">
+          <div class="cd-cell"><b id="cdD">--</b><span>días</span></div>
+          <div class="cd-cell"><b id="cdH">--</b><span>horas</span></div>
+          <div class="cd-cell"><b id="cdM">--</b><span>min</span></div>
+          <div class="cd-cell"><b id="cdS">--</b><span>seg</span></div>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a href="#form" class="btn" id="heroCta">Quiero contarte
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+        <button class="btn ghost" id="replayBtn" type="button">↻ Ver a Clara de nuevo</button>
+      </div>
+    </div>
+
+    <!-- STAGE -->
+    <div class="stage" id="stage" aria-label="Clara, avatar IA, presenta el taller">
+      <video id="claraVideo" playsinline muted preload="auto"></video>
+
+      <div class="sim" aria-hidden="true">
+        <div class="beam"></div>
+        <div class="pad"></div>
+        <div class="holo h1"><svg viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14h5"/></svg>chat.ia &gt; redactar</div>
+        <div class="holo h2"><svg viewBox="0 0 24 24" fill="none" stroke="#b6ff3b" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>planillas.xlsx</div>
+        <div class="holo h3"><svg viewBox="0 0 24 24" fill="none" stroke="#ff3ea5" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>auto_tareas()</div>
+        <div class="holo h4"><svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5M9 8h3"/></svg>resumen.pdf ✓</div>
+        <div class="holo-screen" id="holoScreen"><div>&gt; procesando_ideas...</div><div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div></div>
+        <div class="qmark" id="qmark">?</div>
+
+        <div class="avatar" id="avatar">
+          <!-- Clara (versión holograma) · ilustración original en SVG -->
+          <svg viewBox="0 0 200 420" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="holoFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#00e5ff" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#8b5cf6" stop-opacity=".18"/>
+              </linearGradient>
+              <linearGradient id="hairFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8b5cf6" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#ff3ea5" stop-opacity=".55"/>
+              </linearGradient>
+              <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0h4" stroke="#00e5ff" stroke-opacity=".25"/></pattern>
+              <clipPath id="bodyClip"><rect x="0" y="0" width="200" height="420"/></clipPath>
+            </defs>
+            <g class="part body" stroke="#00e5ff" stroke-width="2" stroke-linejoin="round">
+              <!-- legs -->
+              <g class="part legL"><rect x="80" y="226" width="19" height="166" rx="9" fill="url(#holoFill)"/><ellipse cx="88" cy="396" rx="15" ry="7" fill="url(#holoFill)"/></g>
+              <g class="part legR"><rect x="101" y="226" width="19" height="166" rx="9" fill="url(#holoFill)"/><ellipse cx="112" cy="396" rx="15" ry="7" fill="url(#holoFill)"/></g>
+              <!-- back arm (left of viewer = her right... kept simple) -->
+              <g class="part armL">
+                <rect x="63" y="106" width="17" height="66" rx="8" fill="url(#holoFill)"/>
+                <g class="part forearmL"><rect x="64" y="162" width="15" height="62" rx="7" fill="url(#holoFill)"/><circle cx="71.5" cy="228" r="8" fill="url(#holoFill)"/></g>
+              </g>
+              <!-- torso / jacket -->
+              <path d="M70 102 Q100 94 130 102 L136 170 Q134 205 124 236 L76 236 Q66 205 64 170 Z" fill="url(#holoFill)"/>
+              <path d="M70 102 Q100 94 130 102 L136 170 Q134 205 124 236 L76 236 Q66 205 64 170 Z" fill="url(#lines)" stroke="none"/>
+              <path d="M100 104 L100 232" stroke-opacity=".5"/>
+              <path d="M88 104 L100 128 L112 104" fill="none"/>
+              <circle class="core" cx="100" cy="150" r="7" fill="#00e5ff" stroke="none"/>
+              <circle cx="100" cy="150" r="12" fill="none" stroke-opacity=".6"/>
+              <!-- front arm -->
+              <g class="part armR">
+                <rect x="120" y="106" width="17" height="66" rx="8" fill="url(#holoFill)"/>
+                <g class="part forearmR"><rect x="121" y="162" width="15" height="62" rx="7" fill="url(#holoFill)"/><circle cx="128.5" cy="228" r="8" fill="url(#holoFill)"/></g>
+              </g>
+              <!-- head -->
+              <g class="part headG">
+                <rect x="93" y="84" width="14" height="18" rx="5" fill="url(#holoFill)"/>
+                <path d="M62 64 Q60 18 100 16 Q140 18 138 64 L140 98 Q128 104 122 92 L78 92 Q72 104 60 98 Z" fill="url(#hairFill)" stroke="#ff3ea5" stroke-opacity=".8"/>
+                <ellipse cx="100" cy="58" rx="29" ry="34" fill="#0b1830" fill-opacity=".85"/>
+                <ellipse cx="100" cy="58" rx="29" ry="34" fill="url(#holoFill)"/>
+                <path d="M70 46 Q84 20 118 26 Q132 34 130 48 Q110 36 70 46 Z" fill="url(#hairFill)" stroke="#ff3ea5" stroke-opacity=".8"/>
+                <rect class="eye" x="84" y="56" width="9" height="5" rx="2.5" fill="#b6ff3b" stroke="none"/>
+                <rect class="eye" x="107" y="56" width="9" height="5" rx="2.5" fill="#b6ff3b" stroke="none"/>
+                <path d="M92 74 Q100 80 108 74" fill="none" stroke="#b6ff3b" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M70 58 Q66 60 68 66" fill="none" stroke-opacity=".7"/>
+                <circle cx="69" cy="62" r="3" fill="#00e5ff" stroke="none"/>
+              </g>
+            </g>
+            <g clip-path="url(#bodyClip)"><rect class="scan" x="40" y="0" width="120" height="3" fill="#00e5ff" opacity=".55"/></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hud"><i></i><i></i><i></i><i></i><span class="rec">CLARA_IA · live</span><span class="meta" id="hudMeta">v1.0 · CBA</span></div>
+      <div class="stage-ctrls">
+        <button class="icon-btn" id="soundBtn" type="button" hidden>🔊 Activar sonido</button>
+      </div>
+      <div class="captions" id="captions" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <section class="wrap reveal" id="form">
+    <div class="sec-head"><div><div class="sec-num">// RELEVAMIENTO</div><h2>¿Qué te gustaría aprender?</h2></div></div>
+    <div class="form-shell">
+      <div class="form-inner">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/corace/taller-ia $ nueva_respuesta</span></div>
+
+        <form id="surveyForm" novalidate>
+          <div class="fgrid">
+            <div class="field">
+              <label class="lbl" for="nombre">Tu nombre <small>(opcional)</small></label>
+              <input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Ej: Laura" maxlength="80">
+            </div>
+            <div class="field">
+              <label class="lbl" for="area">Área <span class="req">*</span></label>
+              <select id="area" name="area" required><option value="">Elegí tu área…</option></select>
+              <div class="err" data-err="area"></div>
+            </div>
+
+            <div class="field full">
+              <span class="lbl">¿Cuánto usás hoy herramientas de IA? <span class="req">*</span></span>
+              <div class="seg" role="radiogroup">
+                <label><input type="radio" name="nivel" value="Nunca o casi nunca"><span>Nunca o casi nunca</span></label>
+                <label><input type="radio" name="nivel" value="A veces"><span>A veces</span></label>
+                <label><input type="radio" name="nivel" value="Todos los días"><span>Todos los días</span></label>
+              </div>
+              <div class="err" data-err="nivel"></div>
+            </div>
+
+            <div class="field full">
+              <label class="lbl" for="temas">¿Qué te interesaría aprender?</label>
+              <textarea id="temas" name="temas" maxlength="2000" placeholder="Contanos con tus palabras: un tema, una herramienta, algo que viste y te dio curiosidad…"></textarea>
+              <div class="err" data-err="temas"></div>
+            </div>
+
+            <div class="field full">
+              <label class="lbl" for="problema">¿Hay algún problema o tarea de tu día a día que creas que la IA te puede ayudar a resolver?</label>
+              <textarea id="problema" name="problema" maxlength="2000" placeholder="Ej: todos los meses armo el mismo informe a mano copiando datos de tres planillas…"></textarea>
+            </div>
+
+            <div class="hp" aria-hidden="true"><label>No completar <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+          </div>
+
+          <div class="form-foot">
+            <p>// cierra el 07/01/2027 · 23:59 h (Córdoba)</p>
+            <button type="submit" class="btn" id="submitBtn"><span class="spinner"></span><span id="submitTxt">Enviar respuesta →</span></button>
+          </div>
+          <div class="err" id="sendErr" style="text-align:right;margin-top:10px"></div>
+        </form>
+
+        <div class="state" id="okState">
+          <svg class="check" viewBox="0 0 100 100" fill="none" stroke="#b6ff3b" stroke-width="4" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><path d="M30 52l13 13 27-29"/></svg>
+          <h3>¡Listo, gracias!</h3>
+          <p>Clara ya anotó tu respuesta. Nos vemos el 11 de enero.</p>
+          <p style="margin-top:20px"><button class="btn ghost" id="againBtn" type="button">Enviar otra respuesta</button></p>
+        </div>
+
+        <div class="state" id="closedState">
+          <svg class="check" viewBox="0 0 100 100" fill="none" stroke="#ff3ea5" stroke-width="4" stroke-linecap="round"><circle cx="50" cy="50" r="45"/><rect x="34" y="46" width="32" height="24" rx="4"/><path d="M40 46v-8a10 10 0 0 1 20 0v8"/></svg>
+          <h3>El relevamiento ya cerró</h3>
+          <p>Recibimos las respuestas hasta el 7 de enero a las 23:59 h. ¡Gracias a todos! Nos vemos en el taller del 11 de enero.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>CorAce · Taller interno de herramientas IA · 2027</footer>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — esto es lo único que tenés que tocar
+   ===================================================================== */
+const CONFIG = {
+  // URL de la Web App de Google Apps Script (ver README). Vacío = modo prueba.
+  FORM_ENDPOINT: "https://script.google.com/macros/s/AKfycbw_49fxDdDmtlVnl8__FRvz_DdsWedW3v_S39wtMh9QAgU0-Hzhhgmlt6okemO3XZnf/exec",
+
+  // Cierre del formulario (hora de Argentina, UTC-3)
+  DEADLINE: "2027-01-07T23:59:59-03:00",
+
+  // Clips de Clara generados en Google Flow, en orden. Si no existen,
+  // se muestra la versión animada (holograma) con los mismos textos.
+  // "caption" es el subtítulo que aparece mientras corre ese clip.
+  CLIPS: [
+    { src: "assets/clara-1.mp4", caption: "¡Hola! Soy Clara… bueno, mi versión IA 👋" },
+    { src: "assets/clara-2.mp4", caption: "El 11 de enero vamos a tener un taller interno para CorAce sobre herramientas que nos acerca la tecnología y la Inteligencia Artificial." },
+    { src: "assets/clara-3.mp4", caption: "Lo voy a dar yo… o mi versión humana. Todavía no lo decidimos 😄" },
+    { src: "assets/clara-4.mp4", caption: "Por eso estoy relevando: ¿hay algo puntual que te interese aprender, o algún problema que creas que la IA te puede ayudar a resolver?" },
+    { src: "assets/clara-5.mp4", caption: "Contámelo acá abajo 👇 Tenés tiempo hasta el 7 de enero a las 23:59." }
+  ],
+
+  // Gestos de la versión animada, uno por clip (walking, waving, working, shrug, thinking, pointing)
+  SIM_POSES: ["walking>waving", "working", "shrug", "thinking", "pointing"],
+
+  AREAS: ["Administración y Legales", "Secretaría", "Programas internacionales", "Presidencia", "Estudios Estratégicos", "Comunicación", "Relaciones Institucionales", "Clusters"]
+};
+/* ===================================================================== */
+
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const DEADLINE = new Date(CONFIG.DEADLINE).getTime();
+const isClosed = () => qs.has("cerrado") || Date.now() > DEADLINE;   // ?cerrado para previsualizar
+
+/* ---------- background: particle network ---------- */
+(() => {
+  const c = $("#bg"), ctx = c.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, P = [];
+  const resize = () => {
+    W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio;
+    c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
+    const n = Math.min(90, Math.floor(innerWidth * innerHeight / 16000));
+    P = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35 * devicePixelRatio, vy: (Math.random() - .5) * .35 * devicePixelRatio, r: (Math.random() * 1.6 + .6) * devicePixelRatio }));
+  };
+  resize(); addEventListener("resize", resize);
+  const D = 130 * devicePixelRatio;
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of P) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+    }
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < D) { ctx.strokeStyle = `rgba(0,229,255,${(1 - d / D) * .22})`; ctx.lineWidth = devicePixelRatio * .8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    }
+    for (const p of P) { ctx.fillStyle = "rgba(120,240,255,.8)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  draw();
+})();
+
+/* ---------- countdown ---------- */
+const pad = n => String(n).padStart(2, "0");
+function tick() {
+  if (isClosed()) { setClosed(); return; }
+  let s = Math.max(0, Math.floor((DEADLINE - Date.now()) / 1000));
+  $("#cdD").textContent = pad(Math.floor(s / 86400)); s %= 86400;
+  $("#cdH").textContent = pad(Math.floor(s / 3600)); s %= 3600;
+  $("#cdM").textContent = pad(Math.floor(s / 60));
+  $("#cdS").textContent = pad(s % 60);
+  setTimeout(tick, 1000);
+}
+function setClosed() {
+  $("#surveyForm").style.display = "none";
+  $("#okState").classList.remove("show");
+  $("#closedState").classList.add("show");
+  $("#cdBox").innerHTML = '<div class="cd-closed">// formulario cerrado · 07/01 23:59 h</div>';
+  $("#statusPill").innerHTML = "formulario: <b style='color:var(--pink)'>cerrado</b>";
+  $("#heroCta").firstChild.textContent = "Ver estado ";
+}
+
+/* ---------- build form options ---------- */
+CONFIG.AREAS.forEach(a => $("#area").insertAdjacentHTML("beforeend", `<option>${a}</option>`));
+
+/* ---------- submit ---------- */
+if (!CONFIG.FORM_ENDPOINT) $("#configWarn").hidden = false;
+
+$("#surveyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (isClosed()) { setClosed(); return; }
+  const f = e.target;
+  document.querySelectorAll(".err").forEach(x => x.textContent = "");
+  const temas = f.temas.value.trim();
+  let ok = true;
+  if (!f.area.value) { $("[data-err=area]").textContent = "// elegí tu área"; ok = false; }
+  if (!f.nivel.value) { $("[data-err=nivel]").textContent = "// elegí una opción"; ok = false; }
+  if (!temas && !f.problema.value.trim()) { $("[data-err=temas]").textContent = "// contanos qué te interesa aprender o qué problema querés resolver"; ok = false; }
+  if (!ok) { f.querySelector(".err:not(:empty)").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+  if (f.website.value) { showOk(); return; } // honeypot anti-spam
+
+  const data = new URLSearchParams({
+    nombre: f.nombre.value.trim(), area: f.area.value, nivel: f.nivel.value,
+    temas: temas, problema: f.problema.value.trim(),
+    userAgent: navigator.userAgent.slice(0, 120)
+  });
+
+  const btn = $("#submitBtn"); btn.disabled = true; btn.classList.add("sending"); $("#submitTxt").textContent = "Enviando…";
+  try {
+    if (CONFIG.FORM_ENDPOINT) {
+      await fetch(CONFIG.FORM_ENDPOINT, { method: "POST", mode: "no-cors", body: data });
+    } else {
+      console.warn("[modo prueba] FORM_ENDPOINT vacío. Datos:", Object.fromEntries(data));
+      await new Promise(r => setTimeout(r, 700));
+    }
+    showOk();
+  } catch (err) {
+    $("#sendErr").textContent = "// no se pudo enviar. Revisá tu conexión y probá de nuevo.";
+  } finally {
+    btn.disabled = false; btn.classList.remove("sending"); $("#submitTxt").textContent = "Enviar respuesta →";
+  }
+});
+function showOk() {
+  $("#surveyForm").reset();
+  $("#surveyForm").style.display = "none"; $("#okState").classList.add("show");
+  $("#form").scrollIntoView({ behavior: "smooth" });
+}
+$("#againBtn").onclick = () => { $("#okState").classList.remove("show"); $("#surveyForm").style.display = ""; };
+
+/* ---------- Clara: video playlist or animated fallback ---------- */
+const stage = $("#stage"), video = $("#claraVideo"), cap = $("#captions"), avatar = $("#avatar");
+let mode = "sim", clipIdx = 0, typer = null, simTimers = [];
+
+function typeCaption(text, speed = 34) {
+  clearInterval(typer);
+  if (!text) { cap.innerHTML = ""; return; }
+  cap.innerHTML = '<span class="who">&gt; CLARA_IA:</span><span class="txt"></span>';
+  const el = cap.querySelector(".txt"); const chars = [...text]; let i = 0;
+  typer = setInterval(() => { el.textContent += chars[i++] || ""; if (i >= chars.length) clearInterval(typer); }, speed);
+}
+
+/* video mode */
+function playClip(i, withSound) {
+  clipIdx = i; const c = CONFIG.CLIPS[i];
+  video.src = c.src; video.muted = !withSound;
+  typeCaption(c.caption);
+  video.play().catch(() => { video.muted = true; video.play().catch(() => {}); $("#soundBtn").hidden = false; });
+}
+video.addEventListener("ended", () => {
+  if (clipIdx + 1 < CONFIG.CLIPS.length) playClip(clipIdx + 1, !video.muted);
+});
+video.addEventListener("error", () => {
+  if (mode === "video" && clipIdx + 1 < CONFIG.CLIPS.length) playClip(clipIdx + 1, !video.muted); // clip faltante: saltar
+});
+$("#soundBtn").onclick = () => { $("#soundBtn").hidden = true; playClip(0, true); };
+
+/* animated fallback */
+const holos = [...document.querySelectorAll(".holo")];
+function setPose(p) { avatar.className = "avatar " + p; }
+function runSim() {
+  simTimers.forEach(clearTimeout); simTimers = [];
+  holos.forEach(h => h.classList.remove("show", "float"));
+  $("#holoScreen").classList.remove("show"); $("#qmark").classList.remove("show");
+  stage.classList.remove("on");
+  // reiniciar la caminata
+  setPose(""); void avatar.offsetWidth;
+  let t = 0;
+  CONFIG.CLIPS.forEach((c, i) => {
+    const dur = Math.max(4200, [...c.caption].length * 34 + 2600);
+    const poses = (CONFIG.SIM_POSES[i] || "idle").split(">");
+    simTimers.push(setTimeout(() => {
+      typeCaption(c.caption);
+      $("#holoScreen").classList.toggle("show", poses[0] === "working");
+      $("#qmark").classList.toggle("show", poses[0] === "thinking");
+      if (poses[0] === "working") holos.forEach((h, k) => setTimeout(() => h.classList.add("show", "float"), k * 450));
+      if (poses[0] === "pointing") holos.forEach(h => h.classList.remove("show", "float"));
+      setPose(poses[0] === "walking" ? "walking" : poses[0] + " idle");
+      if (poses[0] === "walking") stage.classList.add("on");
+      if (poses[1]) simTimers.push(setTimeout(() => setPose(poses[1] + " idle"), 3400));
+    }, t));
+    t += dur;
+  });
+}
+
+function startClara() {
+  // prueba si existe el primer clip de Flow; si no, usa la animación
+  const probe = document.createElement("video");
+  probe.muted = true; probe.preload = "metadata";
+  let decided = false;
+  const decide = ok => {
+    if (decided) return; decided = true;
+    if (ok) { mode = "video"; stage.classList.add("video-mode"); $("#hudMeta").textContent = "flow · video"; playClip(0, false); }
+    else { mode = "sim"; runSim(); }
+  };
+  probe.onloadedmetadata = () => decide(true);
+  probe.onerror = () => decide(false);
+  setTimeout(() => decide(false), 2500);
+  probe.src = CONFIG.CLIPS[0].src;
+}
+$("#replayBtn").onclick = () => {
+  stage.scrollIntoView({ behavior: "smooth", block: "center" });
+  mode === "video" ? playClip(0, !video.muted) : runSim();
+};
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+tick();
+startClara();
+</script>
+</body>
+</html>
