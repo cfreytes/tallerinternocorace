@@ -79,7 +79,7 @@ h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pi
 .hud .meta{position:absolute;top:6px;right:36px;font-family:var(--mono);font-size:11px;color:var(--muted)}
 /* ---------- modo video (clips de Flow 9:16) ---------- */
 .stage .vbox{display:none}
-.stage.video-mode{aspect-ratio:auto;max-height:none;height:min(84vh,820px);width:100%;display:flex;flex-direction:column;padding:12px;gap:10px}
+.stage.video-mode{aspect-ratio:auto;max-height:none;height:min(calc(100vh - 110px),1000px);min-height:520px;width:100%;display:flex;flex-direction:column;padding:8px;gap:0}
 .stage.video-mode .vbox{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:100%;position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;
   background:radial-gradient(60% 70% at 50% 50%,rgba(0,229,255,.14),transparent 70%),
   linear-gradient(rgba(0,229,255,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(0,229,255,.07) 1px,transparent 1px) 0 0/28px 28px,#050a18}
@@ -95,11 +95,11 @@ h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pi
 .vchip svg{width:18px;height:18px;flex:none}
 @container (max-width:150px){.vchip{font-size:0;gap:0;padding:11px}.vchip svg{width:24px;height:24px}}
 @container (max-width:50px){.vchip{display:none}}
-.stage.video-mode .captions{position:relative;left:auto;right:auto;bottom:auto;min-height:0;flex:none}
+.stage.video-mode .vstack .captions{position:absolute;left:10px;right:10px;bottom:10px;min-height:0;z-index:3;font-size:13px;padding:10px 12px;background:rgba(3,8,20,.72)}
 .stage.video-mode .hud .rec,.stage.video-mode .hud .meta{display:none}
 @media (max-width:920px){
   .stage.video-mode{height:auto}
-  .stage.video-mode .vbox{flex:none;height:min(78vh,calc((92vw - 24px)*16/9))}
+  .stage.video-mode .vbox{flex:none;height:min(86vh,calc((92vw - 16px)*16/9))}
 }
 .cap-body{display:grid}
 .cap-body>span{grid-area:1/1}
@@ -197,7 +197,7 @@ h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pi
 .captions .txt::after,.captions .ghost::after{content:"▍";color:var(--cyan);animation:blink 1s infinite;margin-left:2px}
 .captions:empty{display:none}
 .stage-ctrls{position:absolute;top:44px;right:24px;z-index:7;display:flex;gap:8px}
-.stage.video-mode .stage-ctrls{top:auto;right:auto;left:50%;bottom:calc(var(--caph,90px) + 50px);transform:translateX(-50%)}
+.stage.video-mode .stage-ctrls{top:auto;right:auto;left:50%;bottom:calc(var(--caph,90px) + 36px);transform:translateX(-50%)}
 .icon-btn{font-family:var(--mono);font-size:12px;color:var(--text);background:rgba(3,8,20,.75);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer;display:flex;gap:6px;align-items:center;backdrop-filter:blur(6px)}
 .icon-btn:hover{border-color:var(--cyan)}
 .icon-btn[hidden]{display:none}
@@ -673,7 +673,7 @@ function startClara() {
   let decided = false;
   const decide = ok => {
     if (decided) return; decided = true;
-    if (ok) { mode = "video"; stage.classList.add("video-mode"); $("#hudMeta").textContent = "flow · video"; buildVideos(); playClip(0, false); }
+    if (ok) { mode = "video"; stage.classList.add("video-mode"); $("#hudMeta").textContent = "flow · video"; buildVideos(); vstack.appendChild(cap); playClip(0, false); }
     else { mode = "sim"; runSim(); }
   };
   probe.onloadedmetadata = () => decide(true);
