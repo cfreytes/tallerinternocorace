@@ -79,10 +79,13 @@ h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pi
 .hud .meta{position:absolute;top:6px;right:36px;font-family:var(--mono);font-size:11px;color:var(--muted)}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:none}
 .stage.video-mode video{display:block}
-/* modo video: Flow 9:16 vertical, completo, subtítulos debajo */
-.stage.video-mode{aspect-ratio:auto;max-height:none;width:auto;justify-self:center;display:flex;flex-direction:column;padding:10px;gap:10px}
-.stage.video-mode video{position:relative;inset:auto;height:min(66vh,680px);width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:16px;cursor:pointer}
-.stage.video-mode .captions{position:relative;left:auto;right:auto;bottom:auto;min-height:0;width:0;min-width:100%}
+/* modo video: recuadro grande + video 9:16 completo + fondo difuminado + subtítulos debajo */
+.stage.video-mode{aspect-ratio:auto;max-height:none;height:min(84vh,820px);width:100%;display:flex;flex-direction:column;padding:12px;gap:10px}
+.stage .vbox{display:none}
+.stage.video-mode .vbox{display:flex;position:relative;flex:1;min-height:0;justify-content:center;align-items:center;border-radius:16px;overflow:hidden;background:#000}
+.stage.video-mode .vbox canvas{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);filter:blur(28px) brightness(.55) saturate(1.3)}
+.stage.video-mode video{position:relative;inset:auto;height:100%;width:auto;max-width:100%;aspect-ratio:9/16;object-fit:contain;cursor:pointer;z-index:1;box-shadow:0 0 40px rgba(0,0,0,.6)}
+.stage.video-mode .captions{position:relative;left:auto;right:auto;bottom:auto;min-height:0;flex:none}
 .stage.video-mode .hud .rec,.stage.video-mode .hud .meta{display:none}
 .stage.video-mode .sim{display:none}
 
@@ -280,7 +283,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-family:var(--mono);font-size:
 
     <!-- STAGE -->
     <div class="stage" id="stage" aria-label="Clara, avatar IA, presenta el taller">
-      <video id="claraVideo" playsinline muted preload="auto"></video>
+      <div class="vbox"><canvas id="vbg" width="48" height="85"></canvas><video id="claraVideo" playsinline muted preload="auto"></video></div>
 
       <div class="sim" aria-hidden="true">
         <div class="beam"></div>
@@ -567,6 +570,12 @@ function typeCaption(text, speed = 34) {
 }
 
 /* video mode */
+/* fondo difuminado sincronizado con el video */
+(() => {
+  const cv = document.getElementById("vbg"), cx = cv.getContext("2d");
+  const loop = () => { if (mode === "video" && video.readyState >= 2) cx.drawImage(video, 0, 0, cv.width, cv.height); requestAnimationFrame(loop); };
+  loop();
+})();
 function updateSoundBtn() { $("#soundBtn").hidden = !(mode === "video" && video.muted); }
 function playClip(i, withSound) {
   clipIdx = i; const c = CONFIG.CLIPS[i];
