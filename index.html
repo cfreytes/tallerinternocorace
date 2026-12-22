@@ -267,6 +267,39 @@ footer{padding:40px 0 60px;color:var(--muted);font-family:var(--mono);font-size:
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
+
+/* ---------- ClarIA chat ---------- */
+.claria-fab{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:99px;border:1px solid rgba(0,229,255,.55);background:rgba(6,14,32,.92);color:var(--text);font-family:var(--sans);font-weight:600;font-size:15px;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 0 0 4px rgba(0,229,255,.12),0 14px 40px -10px rgba(0,229,255,.7);transition:transform .2s}
+.claria-fab:hover{transform:translateY(-3px)}
+.claria-fab .av{width:44px;height:44px;border-radius:50%;background:#0b1830 center 18%/cover;border:2px solid var(--cyan);position:relative;flex:none}
+.claria-fab .av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:var(--lime);border:2px solid #061024;box-shadow:0 0 8px var(--lime)}
+.claria-fab small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--cyan)}
+.claria-fab.hide{opacity:0;pointer-events:none}
+.claria{position:fixed;right:22px;bottom:22px;z-index:50;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100vh - 44px));display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#0b1328,#060b18);border:1px solid rgba(0,229,255,.45);box-shadow:0 30px 80px -20px rgba(0,0,0,.9),0 0 40px rgba(0,229,255,.18);transform:translateY(20px) scale(.96);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.3,1.3,.5,1)}
+.claria.open{transform:none;opacity:1;pointer-events:auto}
+.claria-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:rgba(0,229,255,.05)}
+.claria-head .av{width:40px;height:40px;border-radius:50%;background:#0b1830 center 18%/cover;border:2px solid var(--cyan);flex:none}
+.claria-head b{display:block;font-size:16px}
+.claria-head span{font-family:var(--mono);font-size:11px;color:var(--lime)}
+.claria-head button{margin-left:auto;background:none;border:1px solid var(--line);color:var(--text);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:18px}
+.claria-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;word-wrap:break-word}
+.msg.bot{align-self:flex-start;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);border-bottom-left-radius:4px}
+.msg.user{align-self:flex-end;background:linear-gradient(90deg,var(--cyan),#5df2ff);color:#001018;border-bottom-right-radius:4px;font-weight:500}
+.msg ul{margin:6px 0 2px 18px}.msg p+p{margin-top:6px}
+.msg.typing{display:flex;gap:5px;padding:14px}
+.msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:dots 1s infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dots{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.claria-sugs{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.claria-sugs button{font-family:var(--sans);font-size:13px;color:var(--text);background:rgba(255,255,255,.03);border:1px solid rgba(0,229,255,.3);border-radius:99px;padding:6px 11px;cursor:pointer}
+.claria-sugs button:hover{border-color:var(--cyan);background:rgba(0,229,255,.1)}
+.claria-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.claria-form textarea{flex:1;min-height:44px;max-height:120px;resize:none;font-size:15px;padding:11px 12px}
+.claria-form button{width:46px;flex:none;border:0;border-radius:12px;background:linear-gradient(90deg,var(--cyan),#5df2ff);color:#001018;font-size:18px;cursor:pointer}
+.claria-form button:disabled{opacity:.4;cursor:default}
+.claria-note{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:center;padding:0 12px 10px}
+@media (max-width:600px){.claria{right:12px;bottom:12px;height:calc(100vh - 24px)}.claria-fab{right:14px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -309,6 +342,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-family:var(--mono);font-size:
         <a href="#form" class="btn" id="heroCta">Quiero contarte
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
         <button class="btn ghost" id="replayBtn" type="button">↻ Ver a Clara de nuevo</button>
+        <button class="btn ghost" id="askBtn" type="button">💬 Hacele tus consultas a ClarIA</button>
       </div>
     </div>
 
@@ -465,6 +499,18 @@ footer{padding:40px 0 60px;color:var(--muted);font-family:var(--mono);font-size:
     </div>
   </section>
 </main>
+
+<!-- ClarIA: chat con Gemini -->
+<button class="claria-fab" id="clariaFab" type="button" aria-label="Hacele tus consultas a ClarIA">
+  <span class="av"></span><span>Hacele tus consultas a ClarIA<small>// online · preguntá lo que quieras</small></span>
+</button>
+<div class="claria" id="claria" role="dialog" aria-label="Chat con ClarIA">
+  <div class="claria-head"><span class="av"></span><div><b>ClarIA</b><span>● online · versión avatar de Clara</span></div><button type="button" id="clariaClose" aria-label="Cerrar">×</button></div>
+  <div class="claria-msgs" id="clariaMsgs"></div>
+  <div class="claria-sugs" id="clariaSugs"></div>
+  <form class="claria-form" id="clariaForm"><textarea id="clariaInput" rows="1" maxlength="1200" placeholder="Escribile a ClarIA…"></textarea><button id="clariaSend" type="submit" aria-label="Enviar">➤</button></form>
+  <div class="claria-note">ClarIA usa Gemini y puede equivocarse. No compartas datos personales ni info sensible.</div>
+</div>
 
 <footer>CorAce · Taller interno de herramientas IA · 2027</footer>
 
@@ -703,6 +749,76 @@ $("#replayBtn").onclick = () => {
 /* ---------- reveal on scroll ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .12 });
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* ---------- ClarIA: chat con Gemini (vía Apps Script) ---------- */
+(() => {
+  const AVATAR = "assets/clara-avatar.jpg";
+  const GREETING = "¡Hola! Soy ClarIA, la versión avatar de Clara 👋 Preguntame lo que quieras: dudas sobre IA, ideas para tu trabajo, el taller… o cualquier cosa de la vida.";
+  const SUGGESTIONS = ["¿Cuándo es el taller?", "¿Qué es la IA generativa?", "Ideas para usar IA en mi área", "Ayudame a escribir un mail"];
+  const fab = $("#clariaFab"), box = $("#claria"), msgs = $("#clariaMsgs"), input = $("#clariaInput"), send = $("#clariaSend");
+  document.querySelectorAll(".claria .av, .claria-fab .av").forEach(a => a.style.backgroundImage = `url(${AVATAR})`);
+  const history = []; let busy = false, greeted = false;
+
+  const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const md = t => {                       // markdown mínimo: **negrita**, listas, párrafos
+    const lines = esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g, "$1<i>$2</i>").split("\n");
+    let html = "", inList = false;
+    for (const l of lines) {
+      const m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+      if (m) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${m[1]}</li>`; continue; }
+      if (inList) { html += "</ul>"; inList = false; }
+      if (l.trim()) html += `<p>${l}</p>`;
+    }
+    return html + (inList ? "</ul>" : "");
+  };
+  const add = (role, text) => {
+    const d = document.createElement("div"); d.className = "msg " + (role === "user" ? "user" : "bot");
+    d.innerHTML = role === "user" ? esc(text).replace(/\n/g, "<br>") : md(text);
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d;
+  };
+  const showSugs = on => { $("#clariaSugs").innerHTML = on ? SUGGESTIONS.map(s => `<button type="button">${esc(s)}</button>`).join("") : ""; };
+  $("#clariaSugs").addEventListener("click", e => { if (e.target.tagName === "BUTTON") ask(e.target.textContent); });
+
+  function open() {
+    box.classList.add("open"); fab.classList.add("hide");
+    if (!greeted) { greeted = true; add("model", GREETING); showSugs(true); }
+    setTimeout(() => input.focus(), 250);
+  }
+  function close() { box.classList.remove("open"); fab.classList.remove("hide"); }
+  fab.onclick = open; $("#clariaClose").onclick = close;
+  // "despierta" el Apps Script apenas carga la página, así la primera respuesta no espera el arranque en frío
+  let warmed = false;
+  const warm = () => { if (warmed || !CONFIG.FORM_ENDPOINT) return; warmed = true; fetch(CONFIG.FORM_ENDPOINT).catch(() => {}); };
+  setTimeout(warm, 1500);
+  setInterval(() => { if (box.classList.contains("open")) { warmed = false; warm(); } }, 4 * 60 * 1000);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+  async function ask(text) {
+    text = text.trim(); if (!text || busy) return;
+    busy = true; send.disabled = true; showSugs(false); input.value = ""; input.style.height = "";
+    add("user", text); history.push({ role: "user", text });
+    const t = document.createElement("div"); t.className = "msg bot typing"; t.innerHTML = "<i></i><i></i><i></i>"; msgs.appendChild(t); msgs.scrollTop = msgs.scrollHeight;
+    let reply;
+    try {
+      if (!CONFIG.FORM_ENDPOINT) throw new Error("sin endpoint");
+      const r = await fetch(CONFIG.FORM_ENDPOINT, { method: "POST", body: new URLSearchParams({ action: "chat", history: JSON.stringify(history.slice(-12)) }) });
+      const data = await r.json();
+      if (data.ok) reply = data.reply;
+      else if (data.error === "ocupada") reply = "Uy, estoy atendiendo a mucha gente a la vez 😅 Probá de nuevo en un minuto.";
+      else { console.warn("ClarIA:", data.error); reply = "Se me cruzaron los cables y no pude responder 🔌 Probá de nuevo en un ratito."; }
+    } catch (err) {
+      console.warn("ClarIA:", err);
+      reply = "No me pude conectar 🔌 Revisá tu conexión y probá de nuevo.";
+    }
+    t.remove(); add("model", reply);
+    if (!/^(Uy|Se me|No me pude)/.test(reply)) history.push({ role: "model", text: reply }); else history.pop();
+    busy = false; send.disabled = false; input.focus();
+  }
+  $("#clariaForm").addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+  input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input.value); } });
+  input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; });
+  $("#askBtn").onclick = open;
+})();
 
 tick();
 startClara();
